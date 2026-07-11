@@ -38,3 +38,12 @@ export interface MergedFile {
   archived_at: string | null;
   created_at: string;
 }
+
+export interface PdfSettings {
+  pageSize: 'a4' | 'letter' | 'original';
+  orientation: 'portrait' | 'landscape' | 'auto';
+  margin: 'none' | 'thin' | 'thick';
+  imageFit: 'contain' | 'fill' | 'original';
+  quality: 'low' | 'medium' | 'high' | 'original';
+}
+

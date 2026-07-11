@@ -21,6 +21,14 @@ export default function MergePanel({ selectedIds, folders, onAddToast }: MergePa
   const [newFolderName, setNewFolderName] = useState('');
   const [isSubmittingFolder, setIsSubmittingFolder] = useState(false);
 
+  // PDF Configuration States
+  const [pageSize, setPageSize] = useState<'a4' | 'letter' | 'original'>('a4');
+  const [orientation, setOrientation] = useState<'portrait' | 'landscape' | 'auto'>('portrait');
+  const [margin, setMargin] = useState<'none' | 'thin' | 'thick'>('none');
+  const [imageFit, setImageFit] = useState<'contain' | 'fill' | 'original'>('contain');
+  const [quality, setQuality] = useState<'low' | 'medium' | 'high' | 'original'>('medium');
+  const [showSettings, setShowSettings] = useState(false);
+
   const handleMergeAndSave = () => {
     if (selectedIds.length === 0) return;
 
@@ -32,6 +40,11 @@ export default function MergePanel({ selectedIds, folders, onAddToast }: MergePa
         image_ids: selectedIds,
         folder_id: selectedFolderId,
         display_name: pdfName.trim() || null,
+        page_size: pageSize,
+        orientation: orientation,
+        margin: margin,
+        image_fit: imageFit,
+        quality: quality,
       },
       {
         onStart: () => {
@@ -62,6 +75,12 @@ export default function MergePanel({ selectedIds, folders, onAddToast }: MergePa
           setBrowsingFolderId(null);
           setIsCreatingNewFolder(false);
           setNewFolderName('');
+          setPageSize('a4');
+          setOrientation('portrait');
+          setMargin('none');
+          setImageFit('contain');
+          setQuality('medium');
+          setShowSettings(false);
         },
         onError: () => {
           onAddToast('error', 'Failed to merge PDF.');
@@ -113,49 +132,210 @@ export default function MergePanel({ selectedIds, folders, onAddToast }: MergePa
   const isEnabled = selectedIds.length > 0;
 
   return (
-    <div className="bg-slate-800 border border-slate-700 rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-md">
-      <div className="flex items-center space-x-3">
-        <div className="p-3 bg-indigo-950/50 text-indigo-400 rounded-xl border border-indigo-500/20">
-          <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-          </svg>
+    <div className="bg-slate-800 border border-slate-700 rounded-2xl p-6 flex flex-col gap-6 shadow-md transition-all">
+      {/* Top Bar with actions */}
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 w-full">
+        <div className="flex items-center space-x-3 w-full sm:w-auto">
+          <div className="p-3 bg-indigo-950/50 text-indigo-400 rounded-xl border border-indigo-500/20">
+            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+          </div>
+          <div>
+            <h3 className="text-slate-100 font-semibold text-base">Merge Selection</h3>
+            <p className="text-slate-405 text-sm mt-0.5 font-medium">
+              {selectedIds.length === 0
+                ? 'Select images below to merge them'
+                : `${selectedIds.length} image${selectedIds.length > 1 ? 's' : ''} selected`}
+            </p>
+          </div>
         </div>
-        <div>
-          <h3 className="text-slate-100 font-semibold text-base">Merge Selection</h3>
-          <p className="text-slate-400 text-sm mt-0.5">
-            {selectedIds.length === 0
-              ? 'Select images below to merge them'
-              : `${selectedIds.length} image${selectedIds.length > 1 ? 's' : ''} selected`}
-          </p>
+
+        <div className="flex items-center gap-3 w-full sm:w-auto">
+          {/* PDF Settings Toggle Button */}
+          <button
+            onClick={() => setShowSettings(!showSettings)}
+            disabled={!isEnabled}
+            className={`w-full sm:w-auto px-4 py-3 rounded-xl font-semibold text-sm border flex items-center justify-center gap-2 transition-all cursor-pointer ${
+              showSettings 
+                ? 'bg-indigo-950/40 border-indigo-500 text-indigo-300 shadow-md'
+                : isEnabled 
+                  ? 'bg-slate-700/50 hover:bg-slate-700 border-slate-650 text-slate-200' 
+                  : 'bg-slate-800/10 border-slate-800 text-slate-600 cursor-not-allowed'
+            }`}
+            title="Configure Page Settings (Size, Orientation, Margins, Compression)"
+          >
+            <svg className={`w-4 h-4 transition-transform duration-300 ${showSettings ? 'rotate-180 text-indigo-400' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span>Options</span>
+          </button>
+
+          {/* Merge Trigger Button */}
+          <button
+            onClick={handleMergeButtonClick}
+            disabled={!isEnabled || isMerging}
+            className={`w-full sm:w-auto px-6 py-3 rounded-xl font-semibold text-sm flex items-center justify-center space-x-2 transition-all duration-300 ${
+              isEnabled && !isMerging
+                ? 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-900/30 cursor-pointer active:scale-95'
+                : 'bg-slate-700/50 text-slate-500 cursor-not-allowed border border-slate-700'
+            }`}
+          >
+            {isMerging ? (
+              <>
+                <svg className="animate-spin h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                </svg>
+                <span>Generating PDF...</span>
+              </>
+            ) : (
+              <>
+                <span>Merge to PDF</span>
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                </svg>
+              </>
+            )}
+          </button>
         </div>
       </div>
 
-      <button
-        onClick={handleMergeButtonClick}
-        disabled={!isEnabled || isMerging}
-        className={`w-full sm:w-auto px-6 py-3 rounded-xl font-semibold text-sm flex items-center justify-center space-x-2 transition-all duration-300 ${
-          isEnabled && !isMerging
-            ? 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-900/30 cursor-pointer active:scale-95'
-            : 'bg-slate-700/50 text-slate-500 cursor-not-allowed border border-slate-700'
-        }`}
-      >
-        {isMerging ? (
-          <>
-            <svg className="animate-spin h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24">
-              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-            </svg>
-            <span>Generating PDF...</span>
-          </>
-        ) : (
-          <>
-            <span>Merge to PDF</span>
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-            </svg>
-          </>
-        )}
-      </button>
+      {/* PDF Dynamic Settings Drawer (Collapsible) */}
+      {isEnabled && showSettings && (
+        <div className="border-t border-slate-700/60 pt-5 mt-1 animate-slide-in grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5 text-left">
+          {/* Option 1: Page Size */}
+          <div className="space-y-2">
+            <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Page Size</label>
+            <div className="flex flex-col bg-slate-900/50 border border-slate-750 p-1 rounded-xl gap-1">
+              {[
+                { value: 'a4', label: 'A4 Size' },
+                { value: 'letter', label: 'US Letter' },
+                { value: 'original', label: 'Fit to Image' },
+              ].map((opt) => (
+                <button
+                  key={opt.value}
+                  onClick={() => {
+                    setPageSize(opt.value as any);
+                    if (opt.value === 'original') {
+                      setOrientation('portrait');
+                    }
+                  }}
+                  className={`text-xs font-semibold py-1.5 px-3 rounded-lg transition-colors cursor-pointer text-left ${
+                    pageSize === opt.value
+                      ? 'bg-indigo-600 text-white shadow-sm'
+                      : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Option 2: Orientation */}
+          <div className="space-y-2">
+            <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Orientation</label>
+            <div className="flex flex-col bg-slate-900/50 border border-slate-750 p-1 rounded-xl gap-1">
+              {[
+                { value: 'portrait', label: 'Portrait' },
+                { value: 'landscape', label: 'Landscape' },
+                { value: 'auto', label: 'Auto Rotate' },
+              ].map((opt) => (
+                <button
+                  key={opt.value}
+                  onClick={() => setOrientation(opt.value as any)}
+                  disabled={pageSize === 'original'}
+                  className={`text-xs font-semibold py-1.5 px-3 rounded-lg transition-colors cursor-pointer text-left ${
+                    pageSize === 'original'
+                      ? 'text-slate-600 bg-transparent cursor-not-allowed opacity-30'
+                      : orientation === opt.value
+                        ? 'bg-indigo-600 text-white shadow-sm'
+                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
+                  }`}
+                >
+                  {opt.label} {pageSize === 'original' ? '(N/A)' : ''}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Option 3: Margins */}
+          <div className="space-y-2">
+            <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Margins</label>
+            <div className="flex flex-col bg-slate-900/50 border border-slate-750 p-1 rounded-xl gap-1">
+              {[
+                { value: 'none', label: 'None (0px)' },
+                { value: 'thin', label: 'Thin (10mm)' },
+                { value: 'thick', label: 'Thick (25mm)' },
+              ].map((opt) => (
+                <button
+                  key={opt.value}
+                  onClick={() => setMargin(opt.value as any)}
+                  className={`text-xs font-semibold py-1.5 px-3 rounded-lg transition-colors cursor-pointer text-left ${
+                    margin === opt.value
+                      ? 'bg-indigo-600 text-white shadow-sm'
+                      : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Option 4: Image Fit */}
+          <div className="space-y-2">
+            <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Image Fit</label>
+            <div className="flex flex-col bg-slate-900/50 border border-slate-750 p-1 rounded-xl gap-1">
+              {[
+                { value: 'contain', label: 'Fit Inside Page' },
+                { value: 'fill', label: 'Stretch to Page' },
+                { value: 'original', label: 'Capped Original' },
+              ].map((opt) => (
+                <button
+                  key={opt.value}
+                  onClick={() => setImageFit(opt.value as any)}
+                  className={`text-xs font-semibold py-1.5 px-3 rounded-lg transition-colors cursor-pointer text-left ${
+                    imageFit === opt.value
+                      ? 'bg-indigo-600 text-white shadow-sm'
+                      : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Option 5: Compression / Quality */}
+          <div className="space-y-2">
+            <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">File Quality</label>
+            <div className="flex flex-col bg-slate-900/50 border border-slate-750 p-1 rounded-xl gap-1">
+              {[
+                { value: 'low', label: 'Low (Small Size)' },
+                { value: 'medium', label: 'Medium (Balanced)' },
+                { value: 'high', label: 'High (Detailed)' },
+                { value: 'original', label: 'Maximum' },
+              ].map((opt) => (
+                <button
+                  key={opt.value}
+                  onClick={() => setQuality(opt.value as any)}
+                  className={`text-xs font-semibold py-1.5 px-3 rounded-lg transition-colors cursor-pointer text-left ${
+                    quality === opt.value
+                      ? 'bg-indigo-600 text-white shadow-sm'
+                      : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
 
       {/* "Save PDF To" Modal */}
       {isModalOpen && (

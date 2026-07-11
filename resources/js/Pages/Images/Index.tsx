@@ -36,7 +36,7 @@ export default function Index({ images, folders, flash }: IndexProps) {
     onConfirm: () => {},
   });
 
-  const addToast = (type: 'success' | 'error', message: string) => {
+  const addToast = (type: 'success' | 'error', message: React.ReactNode) => {
     const id = Date.now().toString() + Math.random().toString();
     setToasts((prev) => [...prev, { id, type, message }]);
   };
@@ -153,6 +153,34 @@ export default function Index({ images, folders, flash }: IndexProps) {
     });
   };
 
+  const handleBulkDeleteImages = () => {
+    if (selectedIds.length === 0) return;
+
+    setConfirmModal({
+      isOpen: true,
+      title: 'Delete Selected Images',
+      message: `Are you sure you want to permanently delete the ${selectedIds.length} selected images from the workspace?`,
+      confirmText: 'Delete Selected',
+      cancelText: 'Cancel',
+      type: 'danger',
+      onConfirm: () => {
+        router.post(
+          '/images/bulk-delete',
+          { ids: selectedIds },
+          {
+            onSuccess: () => {
+              setSelectedIds([]);
+            },
+            onError: () => {
+              addToast('error', 'Failed to delete selected images.');
+            },
+          }
+        );
+        setConfirmModal((prev) => ({ ...prev, isOpen: false }));
+      },
+    });
+  };
+
   const handleReorder = async (newOrder: { id: number; sort_order: number }[]) => {
     try {
       await axios.put('/images/reorder', { orders: newOrder });
@@ -233,6 +261,7 @@ export default function Index({ images, folders, flash }: IndexProps) {
                   onDelete={handleDelete}
                   onPreviewImage={(image) => setPreviewImage(image)}
                   onClearAll={handleClearWorkspace}
+                  onBulkDelete={handleBulkDeleteImages}
                 />
               </section>
             </div>

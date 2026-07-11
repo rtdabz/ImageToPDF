@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { router } from '@inertiajs/react';
 
 interface UploadZoneProps {
-  onAddToast: (type: 'success' | 'error', message: string) => void;
+  onAddToast: (type: 'success' | 'error', message: React.ReactNode) => void;
 }
 
 export default function UploadZone({ onAddToast }: UploadZoneProps) {

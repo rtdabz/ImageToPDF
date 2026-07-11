@@ -11,6 +11,7 @@ interface ImageListProps {
   onDelete: (id: number) => void;
   onPreviewImage: (image: UploadedImage) => void;
   onClearAll: () => void;
+  onBulkDelete: () => void;
 }
 
 export default function ImageList({
@@ -22,6 +23,7 @@ export default function ImageList({
   onDelete,
   onPreviewImage,
   onClearAll,
+  onBulkDelete,
 }: ImageListProps) {
   const isAllSelected = images.length > 0 && selectedIds.length === images.length;
 
@@ -117,14 +119,26 @@ export default function ImageList({
           </label>
           <button
             onClick={onClearAll}
-            className="text-xs font-semibold text-rose-400 hover:text-rose-300 transition-colors flex items-center gap-1 cursor-pointer bg-rose-950/20 hover:bg-rose-950/40 px-2.5 py-1 rounded-md border border-rose-900/30 hover:border-rose-800/50"
+            className="text-xs font-semibold text-slate-400 hover:text-slate-200 transition-colors flex items-center gap-1 cursor-pointer bg-slate-800 hover:bg-slate-750 px-2.5 py-1 rounded-md border border-slate-700 hover:border-slate-650"
             title="Clear Workspace"
           >
-            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg className="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
             </svg>
             <span>Clear Workspace</span>
           </button>
+          {selectedIds.length > 0 && (
+            <button
+              onClick={onBulkDelete}
+              className="text-xs font-semibold text-rose-400 hover:text-rose-300 transition-colors flex items-center gap-1 cursor-pointer bg-rose-950/20 hover:bg-rose-950/40 px-2.5 py-1 rounded-md border border-rose-900/30 hover:border-rose-800/50"
+              title="Delete Selected Images"
+            >
+              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+              <span>Delete Selected ({selectedIds.length})</span>
+            </button>
+          )}
         </div>
         <span className="text-xs text-slate-500 font-medium">
           Tip: Drag and drop cards or use arrows to reorder

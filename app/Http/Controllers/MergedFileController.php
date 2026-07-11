@@ -103,6 +103,25 @@ class MergedFileController extends Controller
     }
 
     /**
+     * Bulk move selected merged files to a folder.
+     */
+    public function bulkMoveToFolder(Request $request)
+    {
+        $request->validate([
+            'ids' => 'required|array',
+            'ids.*' => 'required|integer|exists:merged_files,id',
+            'folder_id' => 'nullable|integer|exists:folders,id',
+        ]);
+
+        $ids = $request->input('ids', []);
+        $folderId = $request->input('folder_id');
+
+        MergedFile::whereIn('id', $ids)->update(['folder_id' => $folderId]);
+
+        return redirect()->back()->with('success', 'Selected files moved successfully.');
+    }
+
+    /**
      * Archive the specified merged file.
      */
     public function archive($id)

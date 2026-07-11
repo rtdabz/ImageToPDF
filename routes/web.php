@@ -9,6 +9,7 @@ use App\Http\Controllers\FolderController;
 Route::get('/', [ImageController::class, 'index']);
 Route::post('/images/upload', [ImageController::class, 'upload']);
 Route::delete('/images', [ImageController::class, 'destroyAll']);
+Route::post('/images/bulk-delete', [ImageController::class, 'bulkDestroy']);
 Route::delete('/images/{id}', [ImageController::class, 'destroy']);
 Route::put('/images/reorder', [ImageController::class, 'reorder']);
 Route::post('/images/merge', [ImageController::class, 'merge']);
@@ -18,6 +19,8 @@ Route::delete('/storage-library/{id}', [MergedFileController::class, 'destroy'])
 Route::get('/storage-library/{id}/download', [MergedFileController::class, 'download']);
 Route::put('/storage-library/{id}/rename', [MergedFileController::class, 'rename']);
 Route::post('/storage-library/bulk-delete', [MergedFileController::class, 'bulkDestroy']);
+Route::post('/storage-library/bulk-move', [MergedFileController::class, 'bulkMoveToFolder']);
+
 
 // Folder routes
 Route::get('/folders', [FolderController::class, 'index']);
